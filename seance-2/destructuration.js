@@ -6,47 +6,57 @@ import { verifier, bilan } from "../outils/verifier.js";
 
 // 1. "Commande 101 – Koffi (Cocody)" — destructurez dans les paramètres
 function resumerCommande(commande) {
-  // À compléter
+  const {id, client, adresse }=commande
+  return `commande ${id}  ${client}, ${adresse.quartier}`;
 }
 
 // 2. categorie vaut "plat" et disponible vaut true par défaut
-function creerPlat({ nom, prix, categorie, disponible }) {
-  // À compléter
+function creerPlat({ nom, prix, categorie="plat", disponible=true }) {
+ return {nom, prix, categorie, disponible}
 }
 
 // 3. Une copie du plat sans la propriété id
 function sansIdentifiant(plat) {
-  // À compléter
+  const {id, ...rest}= plat
+  
 }
 
 // 4. { premier, reste }
 function premierEtLeReste(liste) {
-  // À compléter
+  const[premier,...reste]=liste
+  return{premier, reste}
 }
 
 // 5. [a, b] devient [b, a]
 function echanger(paire) {
-  // À compléter
+  const [a,b]= paire
+  return[b,a]
 }
 
 // 6. La somme de tous les arguments
 function total(...prix) {
-  // À compléter
+  return prix.reduce((somme, p)=> somme + p, 0)
 }
+console.log(total(1000, 500, 300)); // 1800
+console.log(total());               // 0
 
 // 7. Les réglages par défaut, remplacés par les choix du client
 function fusionnerReglages(choix) {
-  // À compléter
+  const parDefaut={livraison:true, couverts:1, piment:"moyen"}
+  return {...parDefaut,...choix}
 }
+console.log(fusionnerReglages({piment:"fort", couverts:2})); 
+fusionnerReglages({});
 
 // 8. Le quartier de la commande, ou "inconnu" — une seule ligne avec find, ?. et ??
-function quartierDeLaCommande(liste, id) {
-  // À compléter
+function quartierDeLaCommande(commandes, id) {
+  return commandes.find((c)=> c.id===id)?.adresse?.quartier ?? "inconnu"
 }
 
 // 9. Le prix le plus élevé, avec Math.max et ...
 function prixLePlusEleve(liste) {
-  // À compléter
+  return Math.max(...liste.map((p)=>p.prix))
+
 }
 
 // ---------- Vérifications : ne pas modifier ----------
@@ -74,3 +84,5 @@ verifier("8. quartier de la commande 104", essayer(() => quartierDeLaCommande(co
 verifier("8. commande inconnue", essayer(() => quartierDeLaCommande(commandes, 999)), "inconnu");
 verifier("9. prixLePlusEleve", essayer(() => prixLePlusEleve(plats)), 3500);
 bilan();
+
+
