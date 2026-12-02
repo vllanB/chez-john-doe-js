@@ -20,26 +20,43 @@ function preparerPlat(nom, ms) {
 // affichez le message ou « Erreur : … », puis « Ticket fermé ».
 // N'oubliez pas de RENVOYER la chaîne de promesses (return preparerPlat(...)...).
 function etape1(nom) {
-  // À compléter
+  return preparerPlat(nom, 300)
+    .then((message) => console.log(message))
+    .catch((erreur) => console.log(`Erreur : ${erreur.message}`))
+    .finally(() => console.log("Ticket fermé"));
 }
 
 // ---------- Étape 2 : async / await ----------
 // Salade d'avocat (500 ms), puis Kedjenou de poulet (1000 ms), puis Dêguê (300 ms),
 // l'un APRÈS l'autre. Affichez chaque message. Renvoyez la durée totale en ms.
 async function servirMenu() {
-  // À compléter
+  const debut = performance.now();
+  console.log(await preparerPlat("Salade d'avocat", 500));
+  console.log(await preparerPlat("Kedjenou de poulet", 1000));
+  console.log(await preparerPlat("Dêguê", 300));
+  return performance.now() - debut;
 }
 
 // ---------- Étape 3 : les erreurs ----------
 // Essaie de préparer « nom » (300 ms). En cas d'erreur : affiche l'erreur et prépare un Garba (300 ms).
 // Renvoie toujours un message. Affiche « Ticket fermé » dans tous les cas.
 async function servirAvecSecours(nom) {
-  // À compléter
+  try {
+    return await preparerPlat(nom, 300);
+  } catch (erreur) {
+    console.log(`Erreur : ${erreur.message}`);
+    return await preparerPlat("Garba", 300);
+  } finally {
+    console.log("Ticket fermé");
+  }
 }
 
 // Lance l'erreur "Commande vide" si commande.lignes est vide ; renvoie "Commande valide" sinon.
 async function verifierCommande(commande) {
-  // À compléter
+  if (!commande.lignes?.length) {
+    throw new Error("Commande vide");
+  }
+  return "Commande valide";
 }
 
 // ---------- Exécution et vérifications : ne pas modifier ----------
