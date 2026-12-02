@@ -6,8 +6,8 @@ import { verifier, bilan } from "../outils/verifier.js";
 
 // 1. "Commande 101 – Koffi (Cocody)" — destructurez dans les paramètres
 function resumerCommande(commande) {
-  const {id, client, adresse }=commande
-  return `commande ${id}  ${client}, ${adresse.quartier}`;
+  const { id, client, adresse } = commande;
+  return `Commande ${id} – ${client} (${adresse.quartier})`;
 }
 
 // 2. categorie vaut "plat" et disponible vaut true par défaut
@@ -17,8 +17,8 @@ function creerPlat({ nom, prix, categorie="plat", disponible=true }) {
 
 // 3. Une copie du plat sans la propriété id
 function sansIdentifiant(plat) {
-  const {id, ...rest}= plat
-  
+  const { id, ...reste } = plat;
+  return reste;
 }
 
 // 4. { premier, reste }
