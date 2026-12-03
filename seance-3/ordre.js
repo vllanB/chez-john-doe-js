@@ -6,7 +6,11 @@
 import { pause } from "../outils/verifier.js";
 const log = (texte) => console.log("  " + texte);
 
+// Règle pratique : 1) le code synchrone, 2) les suites de promesses (then, après await), 3) les minuteurs.
+
 // ---------- Code 1 ----------
+// Prévision / résultat : A D C B
+// A et D sont synchrones. Le then va dans les microtâches (C), le setTimeout dans les tâches (B), en dernier.
 function code1() {
   log("A");
   setTimeout(() => log("B"), 0);
@@ -15,6 +19,8 @@ function code1() {
 }
 
 // ---------- Code 2 ----------
+// Prévision / résultat : 1 3 2
+// 1 et 3 sont synchrones. Même avec 0 ms, le setTimeout passe après le code synchrone.
 function code2() {
   log("1");
   setTimeout(() => log("2"), 0);
@@ -22,6 +28,9 @@ function code2() {
 }
 
 // ---------- Code 3 ----------
+// Prévision / résultat : début fin then 1 then 2
+// début et fin sont synchrones. Puis les suites de promesses : then 1, puis then 2,
+// car le deuxième then attend la promesse renvoyée par le premier.
 function code3() {
   log("début");
   Promise.resolve()
@@ -31,6 +40,9 @@ function code3() {
 }
 
 // ---------- Code 4 ----------
+// Prévision / résultat : avant f1 après f2
+// Le code d'une fonction async est synchrone jusqu'au premier await (f1).
+// await met en pause la fonction, pas le programme : « après » s'affiche, puis f2 (code après await).
 function code4() {
   async function f() {
     log("f1");
@@ -43,6 +55,8 @@ function code4() {
 }
 
 // ---------- Code 5 ----------
+// Prévision / résultat : X Y Z
+// f ne contient aucun await : tout son code s'exécute tout de suite, de façon synchrone.
 function code5() {
   async function f() {
     log("Y");
@@ -53,6 +67,9 @@ function code5() {
 }
 
 // ---------- Code 6 ----------
+// Prévision / résultat : go fini await timeout 0 timeout 100
+// go et fini sont synchrones. « await » est une suite de promesse (microtâche).
+// Puis les minuteurs dans l'ordre où ils sont prêts : 0 ms avant 100 ms.
 function code6() {
   setTimeout(() => log("timeout 100"), 100);
   setTimeout(() => log("timeout 0"), 0);

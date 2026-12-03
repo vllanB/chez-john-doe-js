@@ -19,8 +19,10 @@ function preparerPlat(nom, ms) {
 // Préparez le plat (1000 ms) avec then / catch / finally :
 // affichez le message ou « Erreur : … », puis « Ticket fermé ».
 // N'oubliez pas de RENVOYER la chaîne de promesses (return preparerPlat(...)...).
+// Q2 – Avec "Foutou sauce graine", la promesse est rompue : then est sauté, catch affiche
+// « Erreur : Foutou sauce graine : plus d'ingrédients », puis finally affiche « Ticket fermé ».
 function etape1(nom) {
-  return preparerPlat(nom, 300)
+  return preparerPlat(nom, 1000)
     .then((message) => console.log(message))
     .catch((erreur) => console.log(`Erreur : ${erreur.message}`))
     .finally(() => console.log("Ticket fermé"));
@@ -29,12 +31,17 @@ function etape1(nom) {
 // ---------- Étape 2 : async / await ----------
 // Salade d'avocat (500 ms), puis Kedjenou de poulet (1000 ms), puis Dêguê (300 ms),
 // l'un APRÈS l'autre. Affichez chaque message. Renvoyez la durée totale en ms.
+// Q4 – servirMenu() dure environ 1800 ms (500 + 1000 + 300) : chaque await attend la fin
+// du plat précédent avant de lancer le suivant, donc les durées s'additionnent.
 async function servirMenu() {
-  const debut = performance.now();
-  console.log(await preparerPlat("Salade d'avocat", 500));
-  console.log(await preparerPlat("Kedjenou de poulet", 1000));
-  console.log(await preparerPlat("Dêguê", 300));
-  return performance.now() - debut;
+  const debut = Date.now();
+  const entree = await preparerPlat("Salade d'avocat", 500);
+  console.log(entree);
+  const plat = await preparerPlat("Kedjenou de poulet", 1000);
+  console.log(plat);
+  const dessert = await preparerPlat("Dêguê", 300);
+  console.log(dessert);
+  return Date.now() - debut;
 }
 
 // ---------- Étape 3 : les erreurs ----------
@@ -42,18 +49,23 @@ async function servirMenu() {
 // Renvoie toujours un message. Affiche « Ticket fermé » dans tous les cas.
 async function servirAvecSecours(nom) {
   try {
-    return await preparerPlat(nom, 300);
+    const message = await preparerPlat(nom, 300);
+    return message;
   } catch (erreur) {
     console.log(`Erreur : ${erreur.message}`);
-    return await preparerPlat("Garba", 300);
+    const secours = await preparerPlat("Garba", 300);
+    return secours;
   } finally {
     console.log("Ticket fermé");
   }
 }
 
 // Lance l'erreur "Commande vide" si commande.lignes est vide ; renvoie "Commande valide" sinon.
+// Q6 – Avec une commande vide, elle renvoie une PROMESSE ROMPUE, pas une erreur directe :
+// une fonction async renvoie toujours une promesse, et le throw rompt cette promesse.
+// On l'attrape avec catch, ou avec try / catch autour de l'await.
 async function verifierCommande(commande) {
-  if (!commande.lignes?.length) {
+  if (commande.lignes.length === 0) {
     throw new Error("Commande vide");
   }
   return "Commande valide";

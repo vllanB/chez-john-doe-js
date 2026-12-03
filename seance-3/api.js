@@ -16,40 +16,53 @@ class ErreurHttp extends Error {
 
 // ---------- Étape 2 : fetch + vérification de reponse.ok ----------
 async function obtenirJSON(url, options) {
-  const reponse = await fetch(url, options);
+  const reponse = await fetch(url, options); // erreur réseau → rompue ici
   if (!reponse.ok) {
-    const corps = await reponse.json().catch(() => null);
-    throw new ErreurHttp(reponse.status, corps?.erreur ?? `Erreur HTTP ${reponse.status}`, corps?.details ?? []);
+    throw new ErreurHttp(reponse.status, `Erreur HTTP ${reponse.status} pour ${url}`); // erreur HTTP
   }
-  return reponse.json();
+  return reponse.json(); // erreur JSON → rompue ici
 }
+
+// Q4 – Les 4 adresses :
+// | Adresse                          | Type d'erreur | Message affiché                                                  |
+// | /api/plats/ZZZ                   | HTTP (404)    | ErreurHttp : Erreur HTTP 404 pour http://localhost:3000/api/plats/ZZZ |
+// | /api/erreur                      | HTTP (500)    | ErreurHttp : Erreur HTTP 500 pour http://localhost:3000/api/erreur    |
+// | /api/pas-du-json                 | JSON          | SyntaxError : Unexpected token '<', "<html><bod"... is not valid JSON |
+// | http://localhost:3999/api/plats  | Réseau        | TypeError : fetch failed                                         |
+// Pour le 404 et le 500, la promesse de fetch est TENUE : c'est le test if (!reponse.ok) qui lance l'erreur.
 
 // ---------- Étape 1 : la carte ----------
 async function lireCarte() {
-  return obtenirJSON(`${API}/plats`);
+  const plats = await obtenirJSON(`${API}/plats`);
+  return plats;
 }
 
 // ---------- Étape 3 : un message clair pour chaque erreur ----------
 function messagePourUtilisateur(erreur) {
-  if (erreur instanceof ErreurHttp) {
-    if (erreur.statut === 404) return "Ressource introuvable";
-    if (erreur.statut === 400) return "Données invalides";
-    if (erreur.statut === 401) return "Authentification requise";
-    if (erreur.statut === 403) return "Accès refusé";
-    if (erreur.statut >= 500) return "Service indisponible";
-  }
-  if (erreur instanceof SyntaxError) return "Réponse invalide";
+  if (erreur instanceof ErreurHttp && erreur.statut === 404) return "Plat introuvable";
+  if (erreur instanceof ErreurHttp && erreur.statut >= 500) return "Le service a un problème, réessayez plus tard";
+  if (erreur instanceof SyntaxError) return "Réponse illisible du serveur";
   if (erreur instanceof TypeError) return "Impossible de joindre le serveur";
-  return "Une erreur est survenue";
+  return erreur.message;
 }
 
 // ---------- Étape 4 : envoyer une commande en POST ----------
+// Q8 – Commande invalide (plat P04) : le serveur renvoie le statut 400 (données invalides).
+// details contient : « lignes[0] : Foutou sauce graine n'est pas disponible ».
+// Une commande valide renvoie le statut 201 et la commande créée.
 async function passerCommande(client, lignes) {
-  return obtenirJSON(`${API}/commandes`, {
+  const url = `${API}/commandes`;
+  const reponse = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ client, lignes }),
   });
+  const corps = await reponse.json(); // le serveur répond en JSON, même en cas de 400
+  if (!reponse.ok) {
+    // la liste des problèmes est dans le corps de la réponse (details)
+    throw new ErreurHttp(reponse.status, `Erreur HTTP ${reponse.status} pour ${url}`, corps.details);
+  }
+  return corps; // la commande créée (statut 201)
 }
 
 // ---------- Exécution : ne pas modifier ----------
