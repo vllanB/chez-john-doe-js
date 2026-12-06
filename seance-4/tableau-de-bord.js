@@ -1,13 +1,19 @@
 // Séance 4 – Atelier 2 : le tableau de bord du restaurant.
 //   node seance-4/tableau-de-bord.js
 
+import { commandes } from "../donnees/menu.js";
 import { API, obtenirJSON, chronometrer } from "../outils/api.js";
 import { verifier, bilan, pause } from "../outils/verifier.js";
 
 // 1. Carte (/plats) et commandes (/commandes) EN MÊME TEMPS. Renvoie { plats, commandes }
 async function chargerTout() {
-  // A completer
+  const [plats,commandes] = await Promise.all([ obtenirJSON(`${API}/plats`),
+    obtenirJSON(`${API}/commandes`),
+  ]);
+  
+  return {plats,commandes}
 }
+
 
 // 3. Promise.all sur /plats, /commandes et /erreur (les « promotions », en panne)
 async function tableauDeBordAll() {

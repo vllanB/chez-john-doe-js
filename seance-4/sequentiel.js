@@ -33,6 +33,7 @@ import { verifier, bilan } from "../outils/verifier.js";
 // 3. Toutes les requêtes EN MÊME TEMPS (map + Promise.all)
 
 
+
 // ---------- Exécution : ne pas modifier ----------
 console.log("\nVersion séquentielle… (patience)");
 const seq = await chronometrer(() => stocksSequentiels(plats));
