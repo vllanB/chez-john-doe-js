@@ -9,7 +9,8 @@ import { verifier, bilan } from "../outils/verifier.js";
 // La commande d'abord, puis tous ses plats en même temps.
 // Renvoie { id, client, lignes: [{ nom, quantite, sousTotal }], total }
 async function detailCommande(id) {
-// A completer   
+const commande = await obtenirJSON(`${API}/commandes/${id}`);
+console.log(commande);   
 }
 
 // ---------- Étape 2 : deux fonctions FAUSSES (ne pas les corriger ici) ----------

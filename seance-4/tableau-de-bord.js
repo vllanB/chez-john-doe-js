@@ -61,13 +61,28 @@ async function tableauDeBordAllSettled() {
 
 // 6. La valeur de « promesse » si elle arrive avant « ms » millisecondes, sinon l'erreur "Délai dépassé"
 async function avecDelaiMaximum(promesse, ms) {
-  // A completer
+ const depasse = pause(ms).then(()=> {throw new Error("Délai dépassé");});
+  return await Promise.race([promesse,depasse ]);
+
+  const Carte= await Promise.any([obtenirJSON("https://serveur1.exemple/plats"),
+    obtenirJSON("https://serveur1.exemple/plats")
+  ]);
 }
 
 // 7. Promise.any sur /aleatoire, /instable?echecs=1&cle=<unique> et /lent?ms=1500
 async function premiereReponse() {
-  // A completer
+  const debut = Date.now();
+
+  const resultat = await Promise.race([
+    obtenirJSON(`${API}/aleatoire`),
+    obtenirJSON(`${API}/instable?echecs=1&cle=${Date.now()}`),
+    obtenirJSON(`${API}/lent?ms=1500`),
+  ]);
+
+  console.log("Réponse :", resultat, "en", Date.now() - debut, "ms");
+  return resultat ;
 }
+
 
 // ---------- Exécution : ne pas modifier ----------
 const essayer = async (fn) => {
