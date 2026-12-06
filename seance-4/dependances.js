@@ -1,7 +1,7 @@
 // Séance 4 – Atelier 3 : dépendances, pièges et lots.
 //   node seance-4/dependances.js
 
-import { plats } from "../donnees/menu.js";
+import { commandes, plats } from "../donnees/menu.js";
 import { API, obtenirJSON, chronometrer } from "../outils/api.js";
 import { verifier, bilan } from "../outils/verifier.js";
 
@@ -9,13 +9,30 @@ import { verifier, bilan } from "../outils/verifier.js";
 // La commande d'abord, puis tous ses plats en même temps.
 // Renvoie { id, client, lignes: [{ nom, quantite, sousTotal }], total }
 async function detailCommande(id) {
-const commande = await obtenirJSON(`${API}/commandes/${id}`);
-console.log(commande);   
+  const commande = await obtenirJSON(`${API}/commandes/${id}`);
+
+  const plats = await Promise.all(
+    commande.lignes.map(ligne => obtenirJSON(`${API}/plats/${ligne.platId}`))
+  );
+
+  const lignes = commande.lignes.map((ligne, i) => ({
+    nom: plats[i].nom,
+    quantite: ligne.quantite,
+    sousTotal: plats[i].prix * ligne.quantite,
+  }));
+
+  let total = 0;
+for (const ligne of lignes) {
+  total = total + ligne.sousTotal;
 }
+
+  return { id: id, client: commande.client, lignes, total };
+}
+
 
 // ---------- Étape 2 : deux fonctions FAUSSES (ne pas les corriger ici) ----------
 async function nomsDesPlatsFaux(ids) {
- // A completer
+ 
 }
 
 async function prixDesPlatsFaux(ids) {
@@ -24,13 +41,32 @@ async function prixDesPlatsFaux(ids) {
 
 // 4. Les versions correctes, concurrentes
 async function nomsDesPlats(ids) {
- // A completer
+  const plats = await Promise.all(
+    ids.map(id => obtenirJSON(`${API}/plats/${id}`))
+  );
+  return plats.map(plat => plat.nom);
+}
+async function prixDesPlats(ids) {
+  const plats = await Promise.all(
+    ids.map(id => obtenirJSON(`${API}/plats/${id}`))
+  );
+  return plats.map(plat => plat.prix);
 }
 
 // ---------- Étape 3 : par lots ----------
 async function traiterParLots(elements, taille, fonction) {
-  // A completer
+
+  const resultats = [];
+
+  for (let i = 0; i < elements.length; i += taille) {
+    const lot = elements.slice(i, i + taille);
+    const resultatsDuLot = await Promise.all(lot.map(fonction));
+    resultats.push(...resultatsDuLot);
+  }
+
+  return resultats;
 }
+
 
 // ---------- Exécution : ne pas modifier ----------
 console.log("\nÉtape 1 – detailCommande(102)");
