@@ -9,33 +9,12 @@ import { verifier, bilan } from "../outils/verifier.js";
 // La commande d'abord, puis tous ses plats en même temps.
 // Renvoie { id, client, lignes: [{ nom, quantite, sousTotal }], total }
 async function detailCommande(id) {
-  const commande = await obtenirJSON(`${API}/commandes/${id}`);
-  const lignes = await Promise.all(
-    commande.lignes.map(async (ligne) => {
-      const plat = await obtenirJSON(`${API}/plats/${ligne.platId}`);
-      return {
-        nom: plat.nom,
-        quantite: ligne.quantite,
-        sousTotal: plat.prix * ligne.quantite,
-      };
-    }),
-  );
-  return {
-    id: commande.id,
-    client: commande.client,
-    lignes,
-    total: lignes.reduce((total, ligne) => total + ligne.sousTotal, 0),
-  };
+// A completer   
 }
 
 // ---------- Étape 2 : deux fonctions FAUSSES (ne pas les corriger ici) ----------
 async function nomsDesPlatsFaux(ids) {
-  const noms = [];
-  ids.forEach(async (id) => {
-    const plat = await obtenirJSON(`${API}/plats/${id}`);
-    noms.push(plat.nom);
-  });
-  return noms;
+ // A completer
 }
 
 async function prixDesPlatsFaux(ids) {
@@ -44,23 +23,12 @@ async function prixDesPlatsFaux(ids) {
 
 // 4. Les versions correctes, concurrentes
 async function nomsDesPlats(ids) {
-  const plats = await Promise.all(ids.map((id) => obtenirJSON(`${API}/plats/${id}`)));
-  return plats.map((plat) => plat.nom);
-}
-
-async function prixDesPlats(ids) {
-  const plats = await Promise.all(ids.map((id) => obtenirJSON(`${API}/plats/${id}`)));
-  return plats.map((plat) => plat.prix);
+ // A completer
 }
 
 // ---------- Étape 3 : par lots ----------
 async function traiterParLots(elements, taille, fonction) {
-  const resultat = [];
-  for (let debut = 0; debut < elements.length; debut += taille) {
-    const lot = elements.slice(debut, debut + taille);
-    resultat.push(...await Promise.all(lot.map(fonction)));
-  }
-  return resultat;
+  // A completer
 }
 
 // ---------- Exécution : ne pas modifier ----------

@@ -6,63 +6,28 @@ import { verifier, bilan, pause } from "../outils/verifier.js";
 
 // 1. Carte (/plats) et commandes (/commandes) EN MÊME TEMPS. Renvoie { plats, commandes }
 async function chargerTout() {
-  const [plats, commandes] = await Promise.all([
-    obtenirJSON(`${API}/plats`),
-    obtenirJSON(`${API}/commandes`),
-  ]);
-  return { plats, commandes };
+  // A completer
 }
 
 // 3. Promise.all sur /plats, /commandes et /erreur (les « promotions », en panne)
 async function tableauDeBordAll() {
-  const [plats, commandes, promotions] = await Promise.all([
-    obtenirJSON(`${API}/plats`),
-    obtenirJSON(`${API}/commandes`),
-    obtenirJSON(`${API}/erreur`),
-  ]);
-  return { plats, commandes, promotions };
+ // A completer
 }
 
 // 4. Promise.allSettled sur les mêmes adresses.
 // Renvoie { plats, commandes, promotions, erreurs } : null pour un bloc en échec, erreurs = les messages
 async function tableauDeBordAllSettled() {
-  const resultats = await Promise.allSettled([
-    obtenirJSON(`${API}/plats`),
-    obtenirJSON(`${API}/commandes`),
-    obtenirJSON(`${API}/erreur`),
-  ]);
-  const [carte, commandes, promotions] = resultats;
-  return {
-    plats: carte.status === "fulfilled" ? carte.value : null,
-    commandes: commandes.status === "fulfilled" ? commandes.value : null,
-    promotions: promotions.status === "fulfilled" ? promotions.value : null,
-    erreurs: resultats
-      .filter((resultat) => resultat.status === "rejected")
-      .map((resultat) => resultat.reason.message),
-  };
+  // A completer
 }
 
 // 6. La valeur de « promesse » si elle arrive avant « ms » millisecondes, sinon l'erreur "Délai dépassé"
 async function avecDelaiMaximum(promesse, ms) {
-  let minuteur;
-  const delai = new Promise((_, reject) => {
-    minuteur = setTimeout(() => reject(new Error("Délai dépassé")), ms);
-  });
-  try {
-    return await Promise.race([promesse, delai]);
-  } finally {
-    clearTimeout(minuteur);
-  }
+  // A completer
 }
 
 // 7. Promise.any sur /aleatoire, /instable?echecs=1&cle=<unique> et /lent?ms=1500
 async function premiereReponse() {
-  const cle = `${Date.now()}-${Math.random()}`;
-  return Promise.any([
-    obtenirJSON(`${API}/aleatoire`),
-    obtenirJSON(`${API}/instable?echecs=1&cle=${cle}`),
-    obtenirJSON(`${API}/lent?ms=1500`),
-  ]);
+  // A completer
 }
 
 // ---------- Exécution : ne pas modifier ----------
