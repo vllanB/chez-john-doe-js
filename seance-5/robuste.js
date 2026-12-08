@@ -8,20 +8,44 @@ import { verifier, bilan, pause } from "../outils/verifier.js";
 
 // true pour : TimeoutError, TypeError (réseau), ErreurHttp 429, 502, 503, 504. false sinon (et pour AbortError).
 function estPassagere(erreur) {
-  // À compléter
+  if (erreur?.name === "AbortError") return false;
+  if (erreur?.name === "TimeoutError" || erreur?.name === "TypeError") return true;
+  return erreur instanceof ErreurHttp &&
+    [429, 502, 503, 504].includes(erreur.statut);
 }
 
 // Réessaie « operation » si l'erreur est passagère, au plus « tentatives » fois,
 // avec un délai de delaiInitial, puis × 2, × 4… (+ un peu de hasard) entre les essais.
 async function avecNouvellesTentatives(operation, { tentatives = 3, delaiInitial = 200, signal } = {}) {
-  // À compléter
+  let delai = delaiInitial;
+  for (let essai = 1; essai <= tentatives; essai++) {
+    if (signal?.aborted) throw signal.reason;
+    try {
+      return await operation();
+    } catch (erreur) {
+      if (signal?.aborted || !estPassagere(erreur) || essai === tentatives) {
+        throw erreur;
+      }
+      const jitter = Math.floor(Math.random() * delai * 0.25);
+      await pause(delai + jitter, { signal });
+      delai *= 2;
+    }
+  }
 }
 
 // ---------- Étape 2 : la dernière recherche gagne ----------
 
 // Renvoie une fonction rechercher(texte) qui annule la recherche précédente avant d'en lancer une nouvelle.
 function creerRecherche() {
-  // À compléter
+  let controleur = null;
+  return async (texte) => {
+    controleur?.abort();
+    controleur = new AbortController();
+    return (await obtenirJSON(
+      `${API}/recherche?q=${encodeURIComponent(texte)}`,
+      { signal: controleur.signal },
+    )).resultats;
+  };
 }
 
 // ---------- Exécution : ne pas modifier ----------
